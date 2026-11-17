@@ -34,9 +34,19 @@ def test_sync_fallback_never_says_yes():
     assert frame.sync_confirm('if (confirm("x")) del();') == 'if (__kzConfirmSync("x")) del();'
 
 
-def test_adapt_swaps_storage_and_hostname_only():
-    out = frame.adapt('localStorage.getItem("a"); window.localStorage; x.localStorageGet(); location.hostname')
-    assert out == '__kzStorage.getItem("a"); window.localStorage; x.localStorageGet(); __KZ_HOST'
+def test_adapt_swaps_hostname_only():
+    # localStorage is left alone: the bridge stands in for it as a window property.
+    out = frame.adapt('localStorage.getItem("a"); window.localStorage; location.hostname')
+    assert out == 'localStorage.getItem("a"); window.localStorage; __KZ_HOST'
+
+
+def test_a_sandbox_ready_kanzo_passes_through_unchanged():
+    # A Kanzo with its own in-page dialog and the host from document.baseURI needs no rewrite.
+    src = ('async function del() { if (!(await ask(tr("Delete?")))) return; }\n'
+           'const here = new URL(document.baseURI).hostname; localStorageGet("k");')
+    adapted = frame.adapt(src)
+    assert adapted == src
+    assert frame.make_async_confirm(adapted) == src and frame.sync_confirm(adapted) == src
 
 
 def test_build_injects_base_and_bridge_and_replaces_app_js():

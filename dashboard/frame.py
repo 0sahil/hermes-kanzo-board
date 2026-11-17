@@ -61,7 +61,8 @@ def sync_confirm(src: str) -> str:
 
 
 def adapt(src: str) -> str:
-    src = re.sub(r"(?<![\w.$])localStorage(?![\w$])", "__kzStorage", src)
+    """location.hostname is empty in the frame and can't be redefined. Kanzo releases
+    that read the host from document.baseURI have none, and pass through unchanged."""
     return re.sub(r"\blocation\.hostname\b", "__KZ_HOST", src)
 
 

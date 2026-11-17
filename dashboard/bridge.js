@@ -1,7 +1,7 @@
 // Runs INSIDE the sandboxed Kanzo frame (inlined by frame.py), before Kanzo's app.js.
 // The frame has an opaque origin, so this stands in for what the sandbox removes:
 //   fetch('/…')        -> parent (the Hermes plugin) -> plugin backend -> the board
-//   localStorage       -> in-frame store, persisted by the plugin
+//   localStorage       -> in-frame store (a window property), persisted by the plugin
 //   confirm()          -> an in-frame dialog (no native modals in the sandbox)
 //   links, clipboard   -> opened / copied by the host app
 //   location.hostname  -> the board's real host
@@ -34,7 +34,9 @@
     try { window.name = 'kzls:' + JSON.stringify(store); } catch (e) {}
     send({ type: 'storage', data: store });
   };
-  window.__kzStorage = {
+  // The sandbox's own localStorage throws; a window property can stand in for it, so
+  // app.js and index.html's theme script use this one without being rewritten.
+  const storage = {
     getItem: k => (Object.prototype.hasOwnProperty.call(store, k) ? store[k] : null),
     setItem: (k, v) => { store[k] = String(v); persist(); },
     removeItem: k => { delete store[k]; persist(); },
@@ -42,6 +44,7 @@
     key: i => Object.keys(store)[i] ?? null,
     get length() { return Object.keys(store).length; },
   };
+  Object.defineProperty(window, 'localStorage', { configurable: true, enumerable: true, value: storage });
 
   // fetch('/…') goes through the plugin backend.
   const realFetch = window.fetch.bind(window);

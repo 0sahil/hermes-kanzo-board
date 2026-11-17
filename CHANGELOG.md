@@ -6,6 +6,10 @@ All notable changes to Kanzo Board for Hermes are documented here. The format is
 
 ## [Unreleased]
 
+### Changed
+- Kanzo's `app.js` no longer has its `localStorage` uses rewritten: the bridge stands in for the
+  frame's storage as a window property. Kanzo's theme now also comes back before the first paint.
+
 ## [0.1.2] - 2026-11-17
 
 ### Security
