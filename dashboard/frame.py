@@ -66,17 +66,33 @@ def adapt(src: str) -> str:
     return re.sub(r"\blocation\.hostname\b", "__KZ_HOST", src)
 
 
+_LINE_COMMENT = re.compile(r"(?m)^\s*//.*$")
+_HOSTNAME = re.compile(r"\blocation\.hostname\b")
+
+
+def needs_rewrite(src: str) -> bool:
+    """True for Kanzo up to 0.4.2, which calls confirm() and reads location.hostname. Later
+    pages ask in the page and take the host from document.baseURI (kanzo#70), so they run
+    as they are; a mention in a comment doesn't count."""
+    live = _LINE_COMMENT.sub("", src)
+    return bool(CONFIRM.search(live) or _HOSTNAME.search(live))
+
+
 def _script_json(value) -> str:
     return json.dumps(value).replace("</", "<\\/").replace("<!--", "<\\!--")
 
 
 def build(index: str, app: str, base: str, storage: dict) -> str:
-    adapted = adapt(app)
+    if needs_rewrite(app):
+        adapted = adapt(app)
+        async_src, sync_src = make_async_confirm(adapted), sync_confirm(adapted)
+    else:
+        async_src = sync_src = app
     cfg = {
         "base": base,
         "storage": storage or {},
-        "asyncSource": make_async_confirm(adapted),
-        "syncSource": sync_confirm(adapted),
+        "asyncSource": async_src,
+        "syncSource": sync_src,
     }
     bridge = (Path(__file__).with_name("bridge.js")).read_text("utf-8")
     base_attr = base.replace("&", "&amp;").replace('"', "&quot;")

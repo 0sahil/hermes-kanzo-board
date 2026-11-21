@@ -49,6 +49,25 @@ def test_a_sandbox_ready_kanzo_passes_through_unchanged():
     assert frame.make_async_confirm(adapted) == src and frame.sync_confirm(adapted) == src
 
 
+def test_a_page_that_asks_in_the_page_runs_as_it_is():
+    # Kanzo after #70: no live confirm() or location.hostname, only a mention in a comment.
+    app = ('document.addEventListener("keydown", (e) => {\n'
+           '  // The board waits behind a question, as it would behind confirm().\n'
+           '  if (!$("#ask-dialog").hidden) return;\n});\n'
+           'const here = new URL(document.baseURI).hostname;')
+    assert not frame.needs_rewrite(app)
+    html = frame.build("<html><head></head><body></body></html>", app, "http://127.0.0.1:4242/", {})
+    m = re.search(r"window\.__KZ_CFG=(\{.*?\});</script>", html, re.S)
+    assert m is not None
+    cfg = json.loads(m.group(1))
+    assert cfg["asyncSource"] == app and cfg["syncSource"] == app
+
+
+def test_kanzo_0_4_2_still_gets_its_rewrites():
+    assert frame.needs_rewrite('  if (!confirm(tr("Delete?"))) return;')
+    assert frame.needs_rewrite('const host = net?.host || location.hostname;')
+
+
 def test_build_injects_base_and_bridge_and_replaces_app_js():
     index = '<!doctype html><html><head><title>Kanzo</title></head><body><div id="b"></div>\n<script src="/app.js"></script>\n</body></html>'
     html = frame.build(index, 'console.log("</script>"); if (confirm("x")) y();', "http://127.0.0.1:4242/", {"k": "v"})

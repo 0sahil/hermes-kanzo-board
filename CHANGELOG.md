@@ -9,6 +9,10 @@ All notable changes to Kanzo Board for Hermes are documented here. The format is
 ### Changed
 - Kanzo's `app.js` no longer has its `localStorage` uses rewritten: the bridge stands in for the
   frame's storage as a window property. Kanzo's theme now also comes back before the first paint.
+- Kanzo releases after 0.4.2 run in the frame as they are: they ask in the page instead of with
+  `confirm()` and read the board's host from the base URL
+  ([kanzo#70](https://github.com/emanuele-em/kanzo/pull/70)), so the plugin no longer rewrites
+  their `app.js` at all. Kanzo 0.4.2 and older still get the rewrites.
 
 ## [0.1.2] - 2026-11-17
 
