@@ -6,7 +6,10 @@ All notable changes to Kanzo Board for Hermes are documented here. The format is
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-11-30
+
 ### Changed
+- **Install Kanzo** now installs Kanzo 0.4.3, checked against its pinned SHA-256.
 - Kanzo's `app.js` no longer has its `localStorage` uses rewritten: the bridge stands in for the
   frame's storage as a window property. Kanzo's theme now also comes back before the first paint.
 - Kanzo releases after 0.4.2 run in the frame as they are: they ask in the page instead of with
@@ -50,7 +53,8 @@ First public release.
 - **Add Kanzo tools**: adds Kanzo's MCP server to Hermes so the agent can work on the board.
 - ⌘K command "Open Kanzo board".
 
-[Unreleased]: https://github.com/0sahil/hermes-kanzo-board/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/0sahil/hermes-kanzo-board/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/0sahil/hermes-kanzo-board/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/0sahil/hermes-kanzo-board/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/0sahil/hermes-kanzo-board/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/0sahil/hermes-kanzo-board/releases/tag/v0.1.0
